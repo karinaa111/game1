@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>rps strategy</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
+
+    :root {
+      --bg:       #0a0a0a;
+      --surface:  #111111;
+      --surface2: #1a1a1a;
+      --border:   #2a2a2a;
+      --accent:   #e8e8e8;
+      --dim:      #555;
+      --win:      #4caf50;
+      --draw:     #ffb300;
+      --loss:     #ef5350;
+      --text:     #d0d0d0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 5rem;
+    }
+
+    header {
+      max-width: 900px;
+      margin: 0 auto 2.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.2rem;
+    }
+    header h1 {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1.6rem;
+      color: var(--accent);
+      letter-spacing: .12em;
+    }
+    header p {
+      color: var(--dim);
+      font-size: .9rem;
+      margin-top: .3rem;
+      letter-spacing: .04em;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.6rem;
+      max-width: 900px;
+      margin: 0 auto 1.6rem;
+    }
+    .card h2 {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .85rem;
+      color: var(--dim);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .6rem;
+    }
+
+    form { display: flex; flex-direction: column; gap: .9rem; }
+
+    label {
+      font-size: .8rem;
+      color: var(--dim);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .83rem;
+      padding: .8rem 1rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color .2s;
+    }
+    textarea:focus { border-color: #444; }
+
+    button[type="submit"] {
+      align-self: flex-start;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 4px;
+      padding: .55rem 1.8rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .88rem;
+      letter-spacing: .1em;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    button[type="submit"]:hover { opacity: .85; }
+
+    .error {
+      margin-top: 1rem;
+      background: #1a0a0a;
+      border: 1px solid var(--loss);
+      border-radius: 4px;
+      padding: .7rem 1rem;
+      color: var(--loss);
+      font-size: .85rem;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.6rem;
+    }
+    .stat-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-box .s-label {
+      font-size: .7rem;
+      color: var(--dim);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: .4rem;
+    }
+    .stat-box .s-value {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 2rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-box.highlight .s-value { color: #fff; font-size: 2.4rem; }
+    .stat-box .s-sub {
+      font-size: .72rem;
+      color: var(--dim);
+      margin-top: .3rem;
+    }
+
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+    thead th {
+      background: var(--surface2);
+      color: var(--dim);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .55rem .8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid #161616; }
+    tbody tr:hover { background: var(--surface2); }
+    tbody td { padding: .45rem .8rem; vertical-align: middle; }
+
+    .outcome-badge {
+      display: inline-block;
+      border-radius: 3px;
+      padding: .15rem .55rem;
+      font-size: .72rem;
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .outcome-badge.win  { background: #0d2010; color: var(--win);  border: 1px solid #1a4020; }
+    .outcome-badge.draw { background: #1a1500; color: var(--draw); border: 1px solid #332a00; }
+    .outcome-badge.loss { background: #200808; color: var(--loss); border: 1px solid #401010; }
+
+    .score-total { font-family: 'Share Tech Mono', monospace; color: var(--accent); }
+    .score-shape { color: var(--dim); }
+
+    .emoji { font-size: 1.1rem; }
+
+    .note {
+      font-size: .78rem;
+      color: var(--dim);
+      margin-top: .8rem;
+      font-family: 'Share Tech Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>// rps strategy </h1>
+  <p>Rock · Paper · Scissors &nbsp;|&nbsp; Encrypted strategy guide analyser</p>
+</header>
+
+
+<div class="card">
+  <h2>» Puzzle Input</h2>
+  <form method="post">
+    {% csrf_token %}
+    <label for="pi">Paste strategy guide (one round per line, e.g. "A Y"):</label>
+    <textarea id="pi" name="puzzle_input">{{ puzzle_input }}</textarea>
+    <button type="submit">DECODE &amp; SCORE →</button>
+  </form>
+  {% if error %}<div class="error">⚠ {{ error }}</div>{% endif %}
+</div>
+
+{% if total_score is not None %}
+<div class="card">
+  <h2>» Results</h2>
+
+  <div class="stats">
+    <div class="stat-box highlight">
+      <div class="s-label">Total Score</div>
+      <div class="s-value">{{ total_score }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="s-label">Rounds</div>
+      <div class="s-value">{{ stats.total_rounds }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="s-label">Wins</div>
+      <div class="s-value" style="color:var(--win)">{{ stats.wins }}</div>
+      <div class="s-sub">{{ stats.win_pct }}%</div>
+    </div>
+    <div class="stat-box">
+      <div class="s-label">Draws</div>
+      <div class="s-value" style="color:var(--draw)">{{ stats.draws }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="s-label">Losses</div>
+      <div class="s-value" style="color:var(--loss)">{{ stats.losses }}</div>
+    </div>
+  </div>
+
+ 
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Opponent</th>
+          <th>You</th>
+          <th>Outcome</th>
+          <th>Shape pts</th>
+          <th>Round total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in scored %}
+        <tr>
+          <td style="color:var(--dim);font-family:'Share Tech Mono',monospace;">{{ forloop.counter }}</td>
+          <td><span class="emoji">{{ r.opp_emoji }}</span> {{ r.opp_name }}</td>
+          <td><span class="emoji">{{ r.you_emoji }}</span> {{ r.you_name }}</td>
+          <td><span class="outcome-badge {{ r.outcome_css }}">{{ r.outcome_label }}</span></td>
+          <td class="score-shape">{{ r.shape_score }}</td>
+          <td class="score-total">{{ r.total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if stats.total_rounds > 50 %}
+  <p class="note">// Showing first 50 of {{ stats.total_rounds }} rounds. Total score includes all rounds.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+</body>
+</html>
